@@ -1,7 +1,16 @@
 @page "/Forums"
 @model ForumsModel
-@{ ViewData["Title"] = "Forums"; }
+@{
+    ViewData["Title"] = "Forums";
+}
+
 <h1>Forums</h1>
+
+@if (User.IsInRole(DiscussionBoard.Authorization.ApplicationRoles.Admin))
+{
+    <p><a asp-page="/Forums/Create" class="btn btn-primary">Create forum</a></p>
+}
+
 @foreach (var forum in Model.Items)
 {
     <partial name="/Pages/Forums/_ForumCard.cshtml" model="forum" />

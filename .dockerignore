@@ -1,0 +1,15 @@
+.git
+.idea
+.vs
+**/bin
+**/obj
+**/Logs
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/*.pfx
+**/*.p12
+**/*.key
