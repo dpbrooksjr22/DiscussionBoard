@@ -78,4 +78,57 @@ public class DiscussionThreadService
             throw;
         }
     }
+
+    public async Task<bool> DeleteAsync(int id, string userId)
+    {
+        var thread = await GetAsync(id);
+
+        if (thread == null)
+        {
+            return false;
+        }
+
+        thread.IsDeleted = true;
+        thread.DeletedAt = DateTimeOffset.UtcNow;
+        thread.DeletedByUserId = userId;
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<DiscussionThread?> GetDeletedAsync(int id)
+    {
+        return await _context.DiscussionThreads
+            .Include(t => t.ApplicationUser)
+            .FirstOrDefaultAsync(t => t.Id == id && t.IsDeleted);
+    }
+
+    public async Task<bool> RestoreAsync(int id)
+    {
+        var thread = await GetDeletedAsync(id);
+
+        if (thread == null)
+        {
+            return false;
+        }
+
+        thread.IsDeleted = false;
+        thread.DeletedAt = null;
+        thread.DeletedByUserId = null;
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<List<DiscussionThread>> GetDeletedThreadsAsync(
+        string userId, bool isAdmin)
+    {
+        return await _context.DiscussionThreads
+            .Include(t => t.ApplicationUser)
+            .Where(t => t.IsDeleted &&
+                        (isAdmin || t.ApplicationUserId == userId))
+            .ToListAsync();
+    }
 }

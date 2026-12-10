@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using DiscussionBoard.Authorization;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +13,16 @@ public class DetailsModel : PageModel
 {
     private readonly DiscussionThreadService _threadService;
     private readonly PostService _postService;
+    private readonly IApplicationAuthorizationService _authorizationService;
 
     public DetailsModel(
         DiscussionThreadService threadService,
-        PostService postService)
+        PostService postService,
+        IApplicationAuthorizationService authorizationService)
     {
         _threadService = threadService;
         _postService = postService;
+        _authorizationService = authorizationService;
     }
 
     public DiscussionThread? Thread { get; set; }
@@ -118,6 +122,53 @@ public class DetailsModel : PageModel
 
             return await OnGetAsync(threadId);
         }
+
+        return RedirectToPage("/Discussions/Details",
+            new { threadId });
+    }
+
+    public async Task<IActionResult> OnPostDeleteThreadAsync(int threadId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (User.Identity?.IsAuthenticated != true ||
+            string.IsNullOrEmpty(userId))
+            return Challenge();
+
+        var thread = await _threadService.GetAsync(threadId);
+
+        if (thread == null)
+            return NotFound();
+
+        if (!await _authorizationService.CanEditAsync(User, thread))
+            return Forbid();
+
+        if (!await _threadService.DeleteAsync(threadId, userId))
+            return NotFound();
+
+        return RedirectToPage("/Forums/Details",
+            new { id = thread.ForumId });
+    }
+
+    public async Task<IActionResult> OnPostDeletePostAsync(
+        int threadId, int postId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (User.Identity?.IsAuthenticated != true ||
+            string.IsNullOrEmpty(userId))
+            return Challenge();
+
+        var post = await _postService.GetAsync(postId);
+
+        if (post == null || post.DiscussionThreadId != threadId)
+            return NotFound();
+
+        if (!await _authorizationService.CanEditAsync(User, post))
+            return Forbid();
+
+        if (!await _postService.DeleteAsync(postId, userId))
+            return NotFound();
 
         return RedirectToPage("/Discussions/Details",
             new { threadId });

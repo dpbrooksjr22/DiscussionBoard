@@ -16,6 +16,53 @@ You will fork this repository into your own GitHub account and use your fork thr
 
 Each badge shows the current status of the automated tests for that stage of the project. A new lesson's badge should initially be failing; it should become green as you complete that lesson's requirements.
 
+
+# Final Project Additions
+
+## Application Statistics
+
+- Displays the total number of users, forums, discussions, and posts on the home page.
+- Uses a statistics service to retrieve counts directly from the database.
+- Excludes deleted content from the statistics.
+
+## Soft-Delete and Recycle Bin
+
+- Allows discussions and posts to be deleted without permanently removing them.
+- Records when content was deleted and who deleted it.
+- Allows users to restore their own deleted content.
+- Allows administrators to restore any deleted content.
+- Hides deleted content and its replies from normal pages.
+- Includes an EF Core migration for the new deletion properties.
+
+## Docker Deployment
+
+Build and start the application:
+
+```bash
+docker compose up -d --build
+```
+
+Check the status of the containers:
+
+```bash
+docker compose ps
+```
+
+View container logs:
+
+```bash
+docker compose logs
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+Database records and application logs are preserved through
+persistent Docker volumes.
+
 ## Project Environment
 
 - .NET 10

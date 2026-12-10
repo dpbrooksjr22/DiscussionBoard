@@ -105,6 +105,12 @@ namespace DiscussionBoard.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DeletedByUserId")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ForumId")
                         .HasColumnType("INTEGER");
 
@@ -165,6 +171,12 @@ namespace DiscussionBoard.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DeletedByUserId")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("DiscussionThreadId")

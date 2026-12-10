@@ -10,7 +10,10 @@ public sealed class ApplicationStatisticsService(ApplicationDbContext context)
         public async Task<ApplicationStatistics> GetAsync()
     {
         var users = await context.Users.CountAsync();
+
+
         var forums = await context.Forums.CountAsync(f => !f.IsDeleted);
+
         var discussions = await context.DiscussionThreads.CountAsync(
             t => !t.IsDeleted && !t.Forum.IsDeleted);
 
@@ -28,7 +31,9 @@ public sealed class ApplicationStatisticsService(ApplicationDbContext context)
 
                 SELECT reply.Id, reply.DiscussionThreadId
                 FROM Posts AS reply
+
                 JOIN VisiblePosts AS parent ON parent.Id = reply.ParentPostId
+
                     AND parent.DiscussionThreadId = reply.DiscussionThreadId
                 WHERE reply.IsDeleted = 0
             )

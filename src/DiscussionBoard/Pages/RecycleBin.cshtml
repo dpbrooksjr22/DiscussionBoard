@@ -1,0 +1,78 @@
+@page
+@model DiscussionBoard.Pages.RecycleBinModel
+
+@{
+    ViewData["Title"] = "Recycle Bin";
+}
+
+<h1>Recycle Bin</h1>
+
+<h2>Deleted Discussions</h2>
+
+@if (Model.DeletedThreads.Count == 0)
+{
+    <p>No deleted discussions.</p>
+}
+
+<div class="table-responsive">
+    <table class="table">
+        <tr>
+            <th>Title</th>
+            <th>Owner</th>
+            <th>Deleted At (UTC)</th>
+            <th>Action</th>
+        </tr>
+
+        @foreach (var thread in Model.DeletedThreads)
+        {
+            <tr>
+                <td>@thread.Title</td>
+                <td>@thread.ApplicationUser?.DisplayName</td>
+                <td>@thread.DeletedAt?.UtcDateTime.ToString("g")</td>
+                <td>
+                    <form method="post" asp-page-handler="RestoreThread"
+                          asp-route-id="@thread.Id">
+                        <button class="btn btn-success btn-sm" type="submit">
+                            Restore
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+</div>
+
+<h2>Deleted Posts</h2>
+
+@if (Model.DeletedPosts.Count == 0)
+{
+    <p>No deleted posts.</p>
+}
+
+<div class="table-responsive">
+    <table class="table">
+        <tr>
+            <th>Content</th>
+            <th>Owner</th>
+            <th>Deleted At (UTC)</th>
+            <th>Action</th>
+        </tr>
+
+        @foreach (var post in Model.DeletedPosts)
+        {
+            <tr>
+                <td>@post.Content</td>
+                <td>@post.ApplicationUser?.DisplayName</td>
+                <td>@post.DeletedAt?.UtcDateTime.ToString("g")</td>
+                <td>
+                    <form method="post" asp-page-handler="RestorePost"
+                          asp-route-id="@post.Id">
+                        <button class="btn btn-success btn-sm" type="submit">
+                            Restore
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+</div>

@@ -19,16 +19,16 @@ namespace DiscussionBoard
             var builder = WebApplication.CreateBuilder(args);
 
             // Get the location of the Logs folder for SeriLog
-            string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs",  "discussionboard-.json");
 
-            builder.Services.AddSerilog((services, configuration) => configuration
-                .WriteTo.Console()
-                .WriteTo.File(
-                    new RenderedCompactJsonFormatter(),
-                    logPath,
-                    rollingInterval: RollingInterval.Day,
-                    shared: true)
-            );
+            string logPath = Path.Combine(
+                builder.Environment.ContentRootPath,
+                "Logs",
+                "discussionboard-.json");
+
+            builder.Configuration["Serilog:WriteTo:1:Args:path"] = logPath;
+
+            builder.Services.AddSerilog((services, configuration) =>
+                configuration.ReadFrom.Configuration(builder.Configuration));
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                                    throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -88,6 +88,24 @@ namespace DiscussionBoard
             }
 
             var app = builder.Build();
+
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+                context.Response.Headers["Content-Security-Policy"] =
+                    "default-src 'self'; " +
+                    "script-src 'self'; " +
+                    "style-src 'self'; " +
+                    "img-src 'self' data:; " +
+                    "font-src 'self'; " +
+                    "object-src 'none'; " +
+                    "frame-ancestors 'none'; " +
+                    "base-uri 'self'; " +
+                    "form-action 'self';";
+
+                await next();
+            });
 
             app.UseForwardedHeaders();
 

@@ -33,12 +33,25 @@
 
     @if (await AuthorizationService.CanEditAsync(User, Model.Post))
     {
-        <a asp-page="/Discussions/EditPost"
-           asp-route-threadId="@Model.Post.DiscussionThreadId"
-           asp-route-postId="@Model.Post.Id"
-           class="btn btn-outline-secondary btn-sm mt-2">
-            Edit Post
-        </a>
+        <div class="d-flex gap-2 mt-2">
+            <a asp-page="/Discussions/EditPost"
+               asp-route-threadId="@Model.Post.DiscussionThreadId"
+               asp-route-postId="@Model.Post.Id"
+               class="btn btn-outline-secondary btn-sm">
+                Edit Post
+            </a>
+
+            <form method="post"
+                  asp-page="/Discussions/Details"
+                  asp-page-handler="DeletePost"
+                  asp-route-threadId="@Model.Post.DiscussionThreadId"
+                  asp-route-postId="@Model.Post.Id">
+                <button type="submit"
+                        class="btn btn-outline-danger btn-sm">
+                    Delete Post
+                </button>
+            </form>
+        </div>
     }
 
 

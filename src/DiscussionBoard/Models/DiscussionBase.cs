@@ -16,5 +16,9 @@ namespace DiscussionBoard.Models
         public string ApplicationUserId { get; set; } = string.Empty;
 
         public ApplicationUser ApplicationUser { get; set; } = null!;
+
+        public DateTimeOffset? DeletedAt { get; set; }
+
+        public string? DeletedByUserId { get; set; }
     }
 }
